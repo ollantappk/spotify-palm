@@ -51,3 +51,8 @@ def change_volume(value=None, delta=None, sessions=None):
     if abs(actual - target) > 0.015:
         raise RuntimeError("Spotify no confirmó el volumen solicitado. No se reintentó.")
     return round(actual * 100)
+
+
+def read_volume():
+    session = choose_audio_session(get_sessions())
+    return round(float(session.SimpleAudioVolume.GetMasterVolume()) * 100)

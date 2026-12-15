@@ -7,7 +7,7 @@ for (const id of ['power','play','volume','camera','status','cameraStatus','prog
   nodes[id] = {disabled:false,value:id==='camera'?'0':'50',textContent:'', handlers:{},
     addEventListener(event,fn){this.handlers[event]=fn;}};
 }
-let client, tick, beforeUnload;
+let client, tick, beforeUnload, visibilityChange;
 class FakeClient {
   constructor(spawn,exe,notify) {this.notify=notify;this.sent=[];this.stopped=false;client=this;assert.match(exe,/SpotifyPalmHelper\.exe$/);}
   start(){this.notify({event:'ready'});}
@@ -15,7 +15,8 @@ class FakeClient {
   tick(){}
   stop(){this.stopped=true;}
 }
-const context={document:{getElementById:id=>nodes[id]},
+const context={document:{getElementById:id=>nodes[id],hidden:false,
+    addEventListener(event,fn){visibilityChange=fn;}},
   window:{location:{pathname:'/C:/Users/Editor%20Test/panel/index.html'},SpotifyPalmClient:FakeClient,
     addEventListener(event,fn){beforeUnload=fn;}},
   cep_node:{process:{platform:'win32'},require:name=>name==='path'?require('path').win32:{spawn(){}}},
@@ -35,5 +36,8 @@ assert.equal(client.sent.at(-1).value,20);
 client.notify({event:'fatal',message:'crash'});assert.equal(client.stopped,true);
 assert.equal(nodes.play.disabled,true);assert.equal(nodes.power.textContent,'Reintentar auxiliar');
 nodes.power.handlers.click();assert.equal(nodes.power.textContent,'Activar gestos');
+context.document.hidden=true;visibilityChange();assert.equal(client.stopped,true);
+assert.equal(nodes.power.textContent,'Reintentar auxiliar');
+context.document.hidden=false;nodes.power.handlers.click();
 beforeUnload();assert.equal(client.stopped,true);
 console.log('Panel DOM: two buttons, activation, stop, slider, crash/retry, close passed');

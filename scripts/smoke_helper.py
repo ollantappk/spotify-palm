@@ -24,8 +24,16 @@ try:
             if event.get("event") == "ready": break
         except queue.Empty: pass
     else: raise RuntimeError("No ready event")
+    # Duplicate panels cannot run a second recognizer or double-trigger gestures.
+    duplicate = subprocess.run([exe], input="", capture_output=True, text=True,
+                               encoding="utf-8", timeout=10)
+    assert duplicate.returncode == 1, duplicate.stdout
+    assert "otro panel" in json.loads(duplicate.stdout)["message"]
+    # Exercise actual WinRT operation path on the runner (normally no Spotify).
+    p.stdin.write('{"cmd":"heartbeat"}\n{ "cmd":"toggle" }\n'); p.stdin.flush()
+    time.sleep(1)
     p.stdin.close()
     assert p.wait(timeout=10) == 0
-    print("Packaged helper ready and clean EOF shutdown: passed")
+    print("Packaged helper ready, single-instance guard and clean EOF shutdown: passed")
 finally:
     if p.poll() is None: p.kill()

@@ -42,7 +42,8 @@ Empieza con las manos fuera de cámara. Mantener el gesto no repite acciones.
 El detector es geométrico: puede fallar con ángulos extremos, oclusión o luz insuficiente.
 El slider es un control alternativo accesible dentro del mismo panel.
 
-**Desactivar** libera la cámara. Cerrar el panel/AE termina su auxiliar.
+**Desactivar** libera la cámara. Cerrar el panel/AE termina su auxiliar. Ocultarlo también lo detiene cuando CEP
+notifica el cambio de visibilidad; al volver pulsa Reintentar y activa de nuevo.
 Si el panel deja de responder, el auxiliar termina tras perder su señal de vida
 (aproximadamente 8–11 s). Una petición ya enviada a Spotify puede terminar al desactivar.
 No se inicia automáticamente con Windows ni se reactiva la cámara después de un error.

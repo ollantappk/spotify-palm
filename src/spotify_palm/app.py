@@ -7,9 +7,10 @@ import threading
 import time
 
 from .camera import Camera
+from .gesture import GestureGate
 from .protocol import Lease, parse_command
 from .spotify import inspect_sessions, run_operation, toggle_spotify
-from .volume import change_volume
+from .volume import change_volume, read_volume
 
 
 def main():
@@ -69,6 +70,10 @@ def main():
 
     threading.Thread(target=reader, daemon=True).start()
     threading.Thread(target=watchdog, daemon=True).start()
+    try:
+        volume = read_volume()
+    except Exception:
+        pass  # Spotify may not be open yet. No fallback to system volume.
     emit(event="ready", version="0.1.0")
     last_state = 0.0
     try:
@@ -113,8 +118,12 @@ def main():
                         status = "Cámara apagada."
                     elif cmd == "toggle" and not disable.is_set():
                         status = run_operation(toggle_spotify)
+                        if camera:
+                            camera.gate = GestureGate()
                     elif cmd == "volume" and not disable.is_set():
                         volume = change_volume(value=command["value"] / 100)
+                        if camera:
+                            camera.gate = GestureGate()
                         status = "Volumen de sesión Spotify: %d%%" % volume
                 except Exception as exc:
                     if camera:

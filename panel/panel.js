@@ -70,5 +70,10 @@
     }
   }, 1000);
   window.addEventListener("beforeunload", function () { if (client) client.stop(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && client) {
+      client.stop(); fail("Panel oculto: auxiliar detenido. Pulsa Reintentar al volver.");
+    }
+  });
   boot();
 }());
