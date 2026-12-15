@@ -33,6 +33,8 @@ def self_test():
     import winrt.windows.media.control
     from pycaw.pycaw import AudioUtilities
     from spotify_palm.gesture import GestureGate
+    from spotify_palm.spotify import get_manager, run_operation
+    from spotify_palm.volume import get_sessions
     from unittest.mock import patch
     package = Path(mp.__file__).parent
     for relative in ["modules/hand_landmark/hand_landmark_lite.tflite",
@@ -44,8 +46,22 @@ def self_test():
             result = hands.process(np.zeros((480, 640, 3), dtype=np.uint8))
             assert not result.multi_hand_landmarks
     assert not GestureGate().armed
-    return {"ok": True, "checks": ["WinRT imports", "MediaPipe bundled model inference", "Pycaw/COM imports", "OpenCV"],
-            "not_tested": ["physical webcam", "Spotify session", "After Effects", "audio device"]}
+    report = {"ok": True, "checks": ["WinRT imports", "MediaPipe bundled model inference", "Pycaw/COM imports", "OpenCV"],
+              "not_tested": ["physical webcam", "Spotify playback/volume", "After Effects"]}
+    async def probe_transport():
+        manager = await get_manager()
+        return len(list(manager.get_sessions()))
+    # Actual read-only API calls catch lazy projection/COM packaging errors.
+    # A hosted runner may lack the Windows media/audio services entirely.
+    for key, probe in [("media_session_count", lambda: run_operation(probe_transport)),
+                       ("audio_session_count", lambda: len(get_sessions()))]:
+        try:
+            report[key] = probe()
+        except (ImportError, AttributeError):
+            raise
+        except Exception as exc:
+            report[key] = "Unavailable on this runner: " + (str(exc) or type(exc).__name__)
+    return report
 
 
 if __name__ == "__main__":
