@@ -33,9 +33,16 @@ def self_test():
     import winrt.windows.media.control
     from pycaw.pycaw import AudioUtilities
     from spotify_palm.gesture import GestureGate
-    with mp.solutions.hands.Hands(model_complexity=0) as hands:
-        result = hands.process(np.zeros((480, 640, 3), dtype=np.uint8))
-        assert not result.multi_hand_landmarks
+    from unittest.mock import patch
+    package = Path(mp.__file__).parent
+    for relative in ["modules/hand_landmark/hand_landmark_lite.tflite",
+                     "modules/palm_detection/palm_detection_lite.tflite"]:
+        if not (package / relative).is_file():
+            raise RuntimeError("Bundled model missing: " + relative)
+    with patch("socket.socket.connect", side_effect=RuntimeError("Network forbidden in model smoke test")):
+        with mp.solutions.hands.Hands(model_complexity=0) as hands:
+            result = hands.process(np.zeros((480, 640, 3), dtype=np.uint8))
+            assert not result.multi_hand_landmarks
     assert not GestureGate().armed
     return {"ok": True, "checks": ["WinRT imports", "MediaPipe bundled model inference", "Pycaw/COM imports", "OpenCV"],
             "not_tested": ["physical webcam", "Spotify session", "After Effects", "audio device"]}

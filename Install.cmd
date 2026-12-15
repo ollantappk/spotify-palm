@@ -30,7 +30,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $key='HKCU:\Software\Adobe\CSXS.12'; $previous=Get-ItemProperty -LiteralPath $key -Name PlayerDebugMode -ErrorAction SilentlyContinue; @{existed=($null -ne $previous); value=$previous.PlayerDebugMode} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:SPOTIFY_PALM_TARGET 'previous-debug-mode.json') -Encoding UTF8; New-Item -Path $key -Force | Out-Null; New-ItemProperty -LiteralPath $key -Name PlayerDebugMode -PropertyType String -Value '1' -Force | Out-Null"
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $key='HKCU:\Software\Adobe\CSXS.12'; $previous=Get-ItemProperty -LiteralPath $key -Name PlayerDebugMode -ErrorAction SilentlyContinue; @{existed=($null -ne $previous); value=$previous.PlayerDebugMode} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:SPOTIFY_PALM_TARGET 'previous-debug-mode.json') -Encoding UTF8; if (-not (Test-Path -LiteralPath $key)) { New-Item -Path $key -Force | Out-Null }; New-ItemProperty -LiteralPath $key -Name PlayerDebugMode -PropertyType String -Value '1' -Force | Out-Null"
 if errorlevel 1 (
   echo No se pudo activar CEP 12. Consulta docs\INSTALACION.md.
   pause

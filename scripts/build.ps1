@@ -4,6 +4,8 @@ python -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed' }
 node tests/test_client.js
 if ($LASTEXITCODE -ne 0) { throw 'Transport tests failed' }
+node tests/test_panel.js
+if ($LASTEXITCODE -ne 0) { throw 'Panel tests failed' }
 python -m PyInstaller --noconfirm --onedir --console --name SpotifyPalmHelper --paths src --collect-all mediapipe --collect-all pycaw --collect-submodules winrt --hidden-import comtypes.client._generate launcher.py
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 $exe = Join-Path $PWD 'dist/SpotifyPalmHelper/SpotifyPalmHelper.exe'
