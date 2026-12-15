@@ -1,0 +1,41 @@
+name: Windows build and checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements-build.txt
+      - name: Compile, test bundled model and package
+        shell: pwsh
+        run: ./scripts/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpotifyPalm-Windows-x64
+          path: |
+            release/SpotifyPalm-Windows-x64.zip
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Build-diagnostics
+          path: |
+            packaged-self-test.json
+            build/SpotifyPalmHelper/warn-SpotifyPalmHelper.txt

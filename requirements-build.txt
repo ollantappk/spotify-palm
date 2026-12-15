@@ -1,0 +1,4 @@
+-r requirements-windows.txt
+pyinstaller==6.14.2
+pyinstaller-hooks-contrib==2025.5
+pip-licenses==5.0.0

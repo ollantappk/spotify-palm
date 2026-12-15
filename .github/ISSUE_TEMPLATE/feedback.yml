@@ -1,0 +1,23 @@
+name: Prueba Windows / fallo
+description: Resultado de la prueba de Spotify Palm dentro de AE
+title: "[Prueba] "
+body:
+  - type: textarea
+    id: system
+    attributes:
+      label: Versiones y equipo
+      description: Windows, AE, Spotify Store/descarga, webcam y salida de audio. Sin datos privados.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos y resultado observado
+      description: Incluye mensaje exacto del panel, qué esperabas y si el audio de AE cambió.
+    validations:
+      required: true
+  - type: textarea
+    id: gestures
+    attributes:
+      label: Gestos y rendimiento
+      description: Aciertos, falsos positivos, CPU aproximada y estado de cámara al cerrar.

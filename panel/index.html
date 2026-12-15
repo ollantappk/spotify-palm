@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify Palm</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><span class="mark">✋</span><div><h1>Spotify Palm</h1><small>CONTROL LOCAL · PRUEBA 0.1</small></div></header>
+<p id="cameraStatus" role="status">● Cámara apagada</p>
+<div class="actions"><button id="power" disabled>Iniciando…</button><button id="play" disabled aria-label="Alternar reproducción de Spotify">Play / pause</button></div>
+<label for="volume">Volumen de Spotify <output id="volumeValue">—</output></label>
+<input id="volume" type="range" min="0" max="100" step="5" value="50" disabled aria-label="Volumen de la sesión de Spotify">
+<p class="subtle">Ajusta el mezclador de Spotify; no el volumen general.</p>
+<label for="camera">Cámara <select id="camera" aria-label="Índice de cámara"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+<progress id="progress" max="1" value="0" aria-label="Tiempo sostenido del gesto"></progress>
+<p id="hint">Una mano, frente a la cámara.</p>
+<p id="status" role="status">Iniciando auxiliar local…</p>
+<details><summary>Gestos y ayuda</summary>
+<p>✋ Palma abierta: play/pause.<br>👍 Pulgar arriba: +5 puntos.<br>👎 Pulgar abajo: −5 puntos.</p>
+<p>Sostén 1,2 s. Retira la mano 0,7 s entre acciones. Empieza sin manos en cámara. Usa buena luz y muestra la mano completa.</p>
+<p>Spotify de escritorio debe reproducir en <strong>Este equipo</strong>. No controla navegador ni Spotify Connect.</p>
+<p>Desactivar libera la cámara. Cerrar AE/panel o perder el enlace detiene el auxiliar. No hay grabación, envío de imágenes ni telemetría.</p>
+<p>El botón Reintentar aparece si el auxiliar falla. No repite acciones fallidas automáticamente.</p>
+</details></main><script src="client.js"></script><script src="panel.js"></script></body></html>

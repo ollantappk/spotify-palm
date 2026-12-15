@@ -1,0 +1,16 @@
+# Windows x64 / CPython 3.11. Direct dependencies are pinned.
+mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+numpy==1.26.4
+jax==0.4.35
+jaxlib==0.4.35
+scipy==1.15.2
+matplotlib==3.10.1
+protobuf==4.25.6
+pycaw==20251023
+comtypes==1.4.10
+psutil==7.0.0
+winrt-runtime==3.2.1
+winrt-Windows.Foundation==3.2.1
+winrt-Windows.Foundation.Collections==3.2.1
+winrt-Windows.Media.Control==3.2.1
