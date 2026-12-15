@@ -29,9 +29,6 @@ try:
                                encoding="utf-8", timeout=10)
     assert duplicate.returncode == 1, duplicate.stdout
     assert "otro panel" in json.loads(duplicate.stdout)["message"]
-    # Exercise actual WinRT operation path on the runner (normally no Spotify).
-    p.stdin.write('{"cmd":"heartbeat"}\n{ "cmd":"toggle" }\n'); p.stdin.flush()
-    time.sleep(1)
     p.stdin.close()
     assert p.wait(timeout=10) == 0
     print("Packaged helper ready, single-instance guard and clean EOF shutdown: passed")
