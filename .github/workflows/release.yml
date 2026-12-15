@@ -1,0 +1,51 @@
+name: Publish verified Windows build
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Windows build run ID
+        required: true
+      build_sha:
+        description: Exact tested commit SHA
+        required: true
+      tag:
+        description: Prerelease tag (for example v0.1.0-alpha.1)
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_RUN: ${{ inputs.run_id }}
+      BUILD_SHA: ${{ inputs.build_sha }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source run
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:BUILD_RUN -notmatch '^\d+$' -or $env:BUILD_SHA -notmatch '^[a-f0-9]{40}$' -or $env:RELEASE_TAG -notmatch '^v[0-9][a-zA-Z0-9.\-]+$') { throw 'Invalid inputs' }
+          $run = gh api "repos/$env:GH_REPO/actions/runs/$env:BUILD_RUN" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.conclusion -ne 'success' -or $run.head_sha -ne $env:BUILD_SHA -or $run.path -ne '.github/workflows/windows.yml') { throw 'Build provenance mismatch' }
+      - uses: actions/download-artifact@v4
+        with:
+          name: SpotifyPalm-Windows-x64
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: verified
+      - name: Check checksum and publish prerelease
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expected = ((Get-Content verified/SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+          $actual = (Get-FileHash verified/SpotifyPalm-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          if ($expected -ne $actual) { throw 'Checksum mismatch' }
+          Write-Host "Verified SHA256: $actual"
+          gh release create $env:RELEASE_TAG --target $env:BUILD_SHA --prerelease --title 'Spotify Palm 0.1 - prueba Windows para AE' --notes-file docs/RELEASE-NOTES.md verified/SpotifyPalm-Windows-x64.zip verified/SHA256SUMS.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
