@@ -22,6 +22,8 @@ Copy-Item README.md,LICENSE,Install.cmd,packaged-self-test.json $package
 Copy-Item docs "$package/docs" -Recurse
 python -m piplicenses --with-license-file --format=json --output-file "$package/THIRD-PARTY-LICENSES.json"
 if ($LASTEXITCODE -ne 0) { throw 'License inventory failed' }
+python scripts/collect_licenses.py "$package/THIRD-PARTY-NOTICES"
+if ($LASTEXITCODE -ne 0) { throw 'License collection failed' }
 python -m pip freeze | Out-File "$package/BUILD-DEPENDENCIES.txt" -Encoding utf8
 Compress-Archive -Path $package -DestinationPath 'release/SpotifyPalm-Windows-x64.zip'
 (Get-FileHash 'release/SpotifyPalm-Windows-x64.zip' -Algorithm SHA256).Hash.ToLower() + '  SpotifyPalm-Windows-x64.zip' | Out-File 'release/SHA256SUMS.txt' -Encoding ascii

@@ -97,5 +97,5 @@ node tests/test_client.js
 ```
 
 Código propio MIT. Dependencias y licencias se incluyen en la descarga como
-`THIRD-PARTY-LICENSES.json`. [Referencias y decisiones](docs/REFERENCIAS.md).
+`THIRD-PARTY-LICENSES.json` y `THIRD-PARTY-NOTICES/`. [Referencias y decisiones](docs/REFERENCIAS.md).
 Proyecto independiente, sin afiliación con Spotify ni Adobe.
